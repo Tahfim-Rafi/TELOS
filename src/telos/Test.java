@@ -1,19 +1,21 @@
 package telos;
 
+import telos.dao.UserDAO;
 
-import telos.database.DatabaseConnection;
-import java.sql.Connection;
-public class Test{
+public class Test {
 
     public static void main(String[] args) {
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
+        UserDAO userDAO = new UserDAO();
 
-            System.out.println("TELOS database connected successfully!");
+        userDAO.insertUser(
+                "sania",
+                "sania@test.com",
+                "test_hash"
+        );
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        userDAO.displayUsers();
     }
 }
+
 
