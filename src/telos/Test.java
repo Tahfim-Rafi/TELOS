@@ -31,11 +31,11 @@ public class Test {
             // Database testing
             UserDAO userDAO = new UserDAO();
 
-            userDAO.insertUser(
-                    "sania",
-                    "sania@test.com",
-                    "test_hash"
-            );
+//            userDAO.insertUser(
+//                    "sania",
+//                    "sania@test.com",
+//                    "test_hash"
+//            );
 
             userDAO.displayUsers();
         });

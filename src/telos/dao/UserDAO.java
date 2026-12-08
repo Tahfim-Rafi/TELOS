@@ -1,6 +1,5 @@
+
 package telos.dao;
-
-
 
 import telos.database.DatabaseConnection;
 
@@ -8,8 +7,9 @@ import java.sql.*;
 
 public class UserDAO {
 
-    // CREATE: Insert a user
-    public void insertUser(String username, String email, String passwordHash) {
+    // CREATE: Insert a new user
+    public void insertUser(String username, String email, String password)
+            throws SQLException {
 
         String sql = """
             INSERT INTO users
@@ -22,14 +22,9 @@ public class UserDAO {
 
             pstmt.setString(1, username);
             pstmt.setString(2, email);
-            pstmt.setString(3, passwordHash);
+            pstmt.setString(3, password);
 
             pstmt.executeUpdate();
-
-            System.out.println("User inserted successfully!");
-
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
     }
 
@@ -49,6 +44,30 @@ public class UserDAO {
 
         } catch (SQLException e) {
             e.printStackTrace();
+        }
+    }
+
+    // Check login details
+    public boolean loginUser(String email, String password) {
+
+        String sql = """
+        SELECT * FROM users
+        WHERE email = ? AND password_hash = ?
+        """;
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, email);
+            pstmt.setString(2, password);
+
+            ResultSet rs = pstmt.executeQuery();
+
+            return rs.next();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
     }
 }

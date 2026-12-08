@@ -1,8 +1,12 @@
+
 package telos.view;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+
+import telos.dao.UserDAO;
+import java.sql.SQLException;
 
 public class RegisterFrame extends JPanel {
 
@@ -12,7 +16,6 @@ public class RegisterFrame extends JPanel {
     private final Color MUTED;
     private final Color BORDER;
 
-    private JTextField fullName;
     private JTextField username;
     private JTextField email;
     private JPasswordField password;
@@ -22,6 +25,7 @@ public class RegisterFrame extends JPanel {
 
     private final Runnable onLogin;
 
+    private final UserDAO userDAO = new UserDAO();
     public RegisterFrame(
             Color bg,
             Color card,
@@ -46,11 +50,15 @@ public class RegisterFrame extends JPanel {
     }
 
     private void createForm() {
-        JLabel title = createLabel("Create your account", 21, WHITE, true);
-        JLabel subtitle = createLabel(
-                "A fresh start to getting things done.", 12, MUTED, false);
+        JLabel title = createLabel(
+                "Create your account", 21, WHITE, true
+        );
 
-        fullName = createTextField("Full name");
+        JLabel subtitle = createLabel(
+                "A fresh start to getting things done.",
+                12, MUTED, false
+        );
+
         username = createTextField("Username");
         email = createTextField("Email address");
         password = createPasswordField();
@@ -58,24 +66,26 @@ public class RegisterFrame extends JPanel {
 
         message = createLabel(" ", 11, PINK, false);
 
-        // Rows: [name | username]  [email]  [password | confirm]
-        JPanel nameRow = createRow(
-                createFieldGroup("Full name", fullName),
-                createFieldGroup("Username", username));
-
-        JPanel emailRow = createRow(
-                createFieldGroup("Email address", email));
+        // Rows: [Username | Email] [Password | Confirm password]
+        JPanel usernameRow = createRow(
+                createFieldGroup("Username", username),
+                createFieldGroup("Email address", email)
+        );
 
         JPanel passwordRow = createRow(
                 createFieldGroup("Password", password),
-                createFieldGroup("Confirm password", confirmPassword));
+                createFieldGroup("Confirm password", confirmPassword)
+        );
 
         JButton registerButton = createMainButton("Create account");
         registerButton.addActionListener(e -> register());
 
         JLabel bottom = createLabel(
-                "Already have an account? Login", 12, PINK, true);
+                "Already have an account? Login", 12, PINK, true
+        );
+
         bottom.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
         bottom.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 onLogin.run();
@@ -87,10 +97,9 @@ public class RegisterFrame extends JPanel {
         add(subtitle);
         add(Box.createVerticalStrut(20));
 
-        add(nameRow);
+        add(usernameRow);
         add(Box.createVerticalStrut(14));
-        add(emailRow);
-        add(Box.createVerticalStrut(14));
+
         add(passwordRow);
 
         add(Box.createVerticalStrut(10));
@@ -102,9 +111,12 @@ public class RegisterFrame extends JPanel {
         add(bottom);
     }
 
-    // One row of equally wide field groups, stretched to full width
+    // One row of equally wide field groups
     private JPanel createRow(JComponent... groups) {
-        JPanel row = new JPanel(new GridLayout(1, groups.length, 12, 0));
+        JPanel row = new JPanel(
+                new GridLayout(1, groups.length, 12, 0)
+        );
+
         row.setOpaque(false);
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -113,17 +125,24 @@ public class RegisterFrame extends JPanel {
         }
 
         row.setMaximumSize(new Dimension(
-                Integer.MAX_VALUE, row.getPreferredSize().height));
+                Integer.MAX_VALUE,
+                row.getPreferredSize().height
+        ));
+
         return row;
     }
 
-    // Label on top, input underneath, both flush left
-    private JPanel createFieldGroup(String labelText, JComponent field) {
+    // Label on top, input underneath
+    private JPanel createFieldGroup(
+            String labelText, JComponent field
+    ) {
         JPanel group = new JPanel();
+
         group.setOpaque(false);
         group.setLayout(new BoxLayout(group, BoxLayout.Y_AXIS));
 
         JLabel label = createLabel(labelText, 12, WHITE, true);
+
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -138,6 +157,7 @@ public class RegisterFrame extends JPanel {
         JTextField field = new JTextField();
 
         styleInput(field);
+
         field.setText(placeholder);
         field.setForeground(MUTED);
 
@@ -186,13 +206,16 @@ public class RegisterFrame extends JPanel {
             String text, int size, Color color, boolean bold
     ) {
         JLabel label = new JLabel(text);
+
         label.setFont(new Font(
                 "SansSerif",
                 bold ? Font.BOLD : Font.PLAIN,
                 size
         ));
+
         label.setForeground(color);
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         return label;
     }
 
@@ -214,37 +237,76 @@ public class RegisterFrame extends JPanel {
     }
 
     // REGISTRATION VALIDATION
+
     private void register() {
-        String name = getText(fullName, "Full name");
+
         String user = getText(username, "Username");
         String userEmail = getText(email, "Email address");
 
         String pass = new String(password.getPassword());
         String confirm = new String(confirmPassword.getPassword());
 
-        if (name.isEmpty() || user.isEmpty() || userEmail.isEmpty()
+        // Check empty fields
+        if (user.isEmpty() || userEmail.isEmpty()
                 || pass.isEmpty() || confirm.isEmpty()) {
+
             message.setText("Please fill in all fields.");
             return;
         }
 
+        // Check email
         if (!userEmail.contains("@") || !userEmail.contains(".")) {
             message.setText("Please enter a valid email address.");
             return;
         }
 
+        // Check password length
         if (pass.length() < 6) {
             message.setText("Password must be at least 6 characters.");
             return;
         }
 
+        // Check password confirmation
         if (!pass.equals(confirm)) {
             message.setText("Passwords do not match.");
             return;
         }
 
-        message.setText("Details validated! Ready to create your account.");
+        // Save user to database
+        try {
+
+            userDAO.insertUser(user, userEmail, pass);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Your account has been created successfully!",
+                    "Registration Successful",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            // Clear fields
+            username.setText("");
+            email.setText("");
+            password.setText("");
+            confirmPassword.setText("");
+
+            // Return to login page
+            onLogin.run();
+
+        } catch (SQLException e) {
+
+            if (e.getMessage().contains("UNIQUE constraint failed")) {
+
+                message.setText("Username or email already exists.");
+
+            } else {
+
+                message.setText("Something went wrong. Please try again.");
+                e.printStackTrace();
+            }
+        }
     }
+
 
     private String getText(JTextField field, String placeholder) {
         String value = field.getText().trim();

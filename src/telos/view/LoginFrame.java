@@ -8,6 +8,8 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
 
+import telos.dao.UserDAO;
+
 public class LoginFrame extends JFrame {
 
     // COLOURS
@@ -28,6 +30,9 @@ public class LoginFrame extends JFrame {
     private JTextField loginEmail;
     private JPasswordField loginPassword;
     private JLabel loginMessage;
+
+
+    private final UserDAO userDAO = new UserDAO();
 
     public LoginFrame() {
         setTitle("TELOS | Login");
@@ -336,23 +341,47 @@ public class LoginFrame extends JFrame {
     }
 
     // LOGIN VALIDATION
+
     private void login() {
+
         String email = loginEmail.getText().trim();
         String password = new String(loginPassword.getPassword());
 
+        // Check empty fields
         if (email.isEmpty() || email.equals("Enter your email")
                 || password.isEmpty()) {
+
             loginMessage.setText("Please fill in all fields.");
             return;
         }
 
+        // Check email format
         if (!email.contains("@") || !email.contains(".")) {
+
             loginMessage.setText("Please enter a valid email address.");
             return;
         }
 
-        loginMessage.setText("UI validated! Authentication comes next.");
+        // Check database
+        boolean loginSuccessful = userDAO.loginUser(email, password);
+
+        if (loginSuccessful) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Welcome back to TELOS!",
+                    "Login Successful",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            // Dashboard will open here later.
+
+        } else {
+
+            loginMessage.setText("Incorrect email or password.");
+        }
     }
+
 
     // RIGHT SIDE IMAGE
     private JPanel createIllustration() {
