@@ -374,7 +374,8 @@ public class LoginFrame extends JFrame {
                     JOptionPane.INFORMATION_MESSAGE
             );
 
-            // Dashboard will open here later.
+            new DashboardFrame();
+            dispose();
 
         } else {
 

@@ -2,6 +2,7 @@
 package telos;
 
 import telos.dao.UserDAO;
+import telos.view.DashboardFrame;
 import telos.view.LandingPage;
 import telos.view.LoginFrame;
 
