@@ -1,3 +1,4 @@
+
 package telos;
 
 import telos.dao.UserDAO;
@@ -5,29 +6,38 @@ import telos.view.LandingPage;
 import telos.view.LoginFrame;
 
 import javax.swing.SwingUtilities;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class Test {
 
     public static void main(String[] args) {
+
         SwingUtilities.invokeLater(() -> {
+
+            AtomicReference<LandingPage> landingRef =
+                    new AtomicReference<>();
+
             LandingPage landingPage = new LandingPage(() -> {
-                System.out.println("Get Started clicked!");
-                new LoginFrame();
+
+                LoginFrame loginFrame = new LoginFrame();
+                loginFrame.setVisible(true);
+
+                landingRef.get().setVisible(false);
             });
 
+            landingRef.set(landingPage);
             landingPage.setVisible(true);
-            new LoginFrame();
 
+            // Database testing
             UserDAO userDAO = new UserDAO();
+
             userDAO.insertUser(
                     "sania",
                     "sania@test.com",
                     "test_hash"
             );
+
             userDAO.displayUsers();
         });
     }
 }
-
-
-
