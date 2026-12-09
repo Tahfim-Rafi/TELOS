@@ -4,6 +4,7 @@ package telos.view;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
@@ -13,13 +14,13 @@ import telos.dao.UserDAO;
 public class LoginFrame extends JFrame {
 
     // COLOURS
-    private final Color BG = new Color(20, 19, 42);
-    private final Color CARD = new Color(32, 30, 59);
-    private final Color INPUT = new Color(25, 24, 49);
-    private final Color PINK = new Color(245, 68, 117);
-    private final Color WHITE = new Color(246, 244, 255);
-    private final Color MUTED = new Color(166, 161, 199);
-    private final Color BORDER = new Color(62, 58, 99);
+    private final Color BG = new Color(247, 246, 252);
+    private final Color CARD = new Color(255, 255, 255);
+    private final Color INPUT = new Color(248, 247, 252);
+    private final Color PINK = new Color(238, 65, 125);
+    private final Color WHITE = new Color(35, 38, 75);
+    private final Color MUTED = new Color(105, 105, 150);
+    private final Color BORDER = new Color(225, 222, 242);
 
     private CardLayout cardLayout;
     private JPanel formCards;
@@ -30,7 +31,6 @@ public class LoginFrame extends JFrame {
     private JTextField loginEmail;
     private JPasswordField loginPassword;
     private JLabel loginMessage;
-
 
     private final UserDAO userDAO = new UserDAO();
 
@@ -144,6 +144,7 @@ public class LoginFrame extends JFrame {
         formCards.setOpaque(false);
 
         formCards.add(createLoginForm(), "LOGIN");
+
         formCards.add(new RegisterFrame(
                 BG, CARD, INPUT, PINK, WHITE, MUTED, BORDER,
                 this::showLogin
@@ -162,6 +163,7 @@ public class LoginFrame extends JFrame {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
         JLabel title = createLabel("Welcome back!", 21, WHITE, true);
+
         JLabel subtitle = createLabel(
                 "Log in to continue your productivity journey.",
                 12, MUTED, false
@@ -176,6 +178,7 @@ public class LoginFrame extends JFrame {
         loginButton.addActionListener(e -> login());
 
         JLabel bottom = createLink("New to TELOS? Create an account");
+
         bottom.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 showRegister();
@@ -203,11 +206,14 @@ public class LoginFrame extends JFrame {
     // TAB BUTTON
     private JButton createTab(String text, boolean selected) {
         JButton button = new JButton(text);
+
         button.setFocusPainted(false);
         button.setBorderPainted(false);
         button.setOpaque(true);
+
         button.setBackground(selected ? PINK : INPUT);
-        button.setForeground(WHITE);
+        button.setForeground(selected ? Color.WHITE : WHITE);
+
         button.setFont(new Font("SansSerif", Font.BOLD, 13));
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
@@ -218,14 +224,20 @@ public class LoginFrame extends JFrame {
         cardLayout.show(formCards, "LOGIN");
 
         loginTab.setBackground(PINK);
+        loginTab.setForeground(Color.WHITE);
+
         registerTab.setBackground(INPUT);
+        registerTab.setForeground(WHITE);
     }
 
     private void showRegister() {
         cardLayout.show(formCards, "REGISTER");
 
         loginTab.setBackground(INPUT);
+        loginTab.setForeground(WHITE);
+
         registerTab.setBackground(PINK);
+        registerTab.setForeground(Color.WHITE);
     }
 
     // TEXT FIELD
@@ -266,10 +278,12 @@ public class LoginFrame extends JFrame {
         field.setForeground(WHITE);
         field.setCaretColor(PINK);
         field.setFont(new Font("SansSerif", Font.PLAIN, 13));
+
         field.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER, 1),
                 new EmptyBorder(11, 12, 11, 12)
         ));
+
         field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 43));
         field.setPreferredSize(new Dimension(300, 43));
     }
@@ -277,6 +291,7 @@ public class LoginFrame extends JFrame {
     // FIELD LAYOUT
     private void addField(JPanel panel, String label, JComponent field) {
         JLabel fieldLabel = createLabel(label, 12, WHITE, true);
+
         fieldLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -289,11 +304,13 @@ public class LoginFrame extends JFrame {
     // LABELS
     private JLabel createLabel(String text, int size, Color color, boolean bold) {
         JLabel label = new JLabel(text);
+
         label.setFont(new Font(
                 "SansSerif",
                 bold ? Font.BOLD : Font.PLAIN,
                 size
         ));
+
         label.setForeground(color);
         return label;
     }
@@ -305,8 +322,7 @@ public class LoginFrame extends JFrame {
     }
 
     private JLabel createMessageLabel() {
-        JLabel label = createLabel(" ", 11, PINK, false);
-        return label;
+        return createLabel(" ", 11, PINK, false);
     }
 
     // MAIN BUTTON
@@ -314,25 +330,28 @@ public class LoginFrame extends JFrame {
         JButton button = new JButton(text) {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
+
                 g2.setRenderingHint(
                         RenderingHints.KEY_ANTIALIASING,
                         RenderingHints.VALUE_ANTIALIAS_ON
                 );
 
                 g2.setColor(PINK);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
 
                 g2.dispose();
+
                 super.paintComponent(g);
             }
         };
 
-        button.setForeground(WHITE);
+        button.setForeground(Color.WHITE);
         button.setFont(new Font("SansSerif", Font.BOLD, 14));
         button.setContentAreaFilled(false);
         button.setBorderPainted(false);
         button.setFocusPainted(false);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
         button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
         button.setPreferredSize(new Dimension(300, 45));
         button.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -341,7 +360,6 @@ public class LoginFrame extends JFrame {
     }
 
     // LOGIN VALIDATION
-
     private void login() {
 
         String email = loginEmail.getText().trim();
@@ -383,17 +401,18 @@ public class LoginFrame extends JFrame {
         }
     }
 
-
     // RIGHT SIDE IMAGE
     private JPanel createIllustration() {
         return new ImagePanel();
     }
 
     private class ImagePanel extends JPanel {
+
         private BufferedImage image;
 
         public ImagePanel() {
             setBackground(CARD);
+            setOpaque(false);
 
             try {
                 image = ImageIO.read(new File("assets/authImage.jpg"));
@@ -405,16 +424,29 @@ public class LoginFrame extends JFrame {
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
 
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            int panelWidth = getWidth();
+            int panelHeight = getHeight();
+
+            RoundRectangle2D shape = new RoundRectangle2D.Double(
+                    0, 0, panelWidth, panelHeight, 45, 45
+            );
+
+            // Clip image inside rounded corners
+            g2.setClip(shape);
+
             if (image != null) {
-                Graphics2D g2 = (Graphics2D) g.create();
 
                 g2.setRenderingHint(
                         RenderingHints.KEY_INTERPOLATION,
                         RenderingHints.VALUE_INTERPOLATION_BICUBIC
                 );
-
-                int panelWidth = getWidth();
-                int panelHeight = getHeight();
 
                 double imageRatio = (double) image.getWidth() / image.getHeight();
                 double panelRatio = (double) panelWidth / panelHeight;
@@ -434,19 +466,37 @@ public class LoginFrame extends JFrame {
                 int y = (panelHeight - drawHeight) / 2;
 
                 g2.drawImage(image, x, y, drawWidth, drawHeight, this);
-                g2.dispose();
+
             } else {
-                g.setColor(WHITE);
-                g.setFont(new Font("SansSerif", Font.BOLD, 18));
-                g.drawString("TELOS", 30, 40);
-                g.setFont(new Font("SansSerif", Font.PLAIN, 13));
-                g.drawString("Place authImage.jpg inside the assets folder.", 30, 65);
+                g2.setColor(WHITE);
+                g2.setFont(new Font("SansSerif", Font.BOLD, 18));
+                g2.drawString("TELOS", 30, 40);
+
+                g2.setFont(new Font("SansSerif", Font.PLAIN, 13));
+                g2.drawString("Place authImage.jpg inside the assets folder.", 30, 65);
             }
+
+            g2.dispose();
+
+            // Rounded border
+            Graphics2D border = (Graphics2D) g.create();
+
+            border.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            border.setColor(BORDER);
+            border.setStroke(new BasicStroke(2));
+            border.draw(shape);
+
+            border.dispose();
         }
     }
 
     // ROUNDED PANEL
     private class RoundedPanel extends JPanel {
+
         private final int radius;
         private final Color color;
 
@@ -468,6 +518,7 @@ public class LoginFrame extends JFrame {
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), radius, radius);
 
             g2.dispose();
+
             super.paintComponent(g);
         }
     }

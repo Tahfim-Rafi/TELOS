@@ -8,13 +8,14 @@ import java.awt.geom.RoundRectangle2D;
 
 public class DashboardFrame extends JFrame {
 
-    // SAME COLOURS AS LANDING PAGE
+    //SAME COLOURS AS LANDING PAGE
     private final Color PINK = Color.decode("#F1557A");
     private final Color DARK = new Color(30, 27, 55);
     private final Color MUTED = new Color(112, 105, 145);
     private final Color BG = new Color(250, 248, 255);
     private final Color SOFT = new Color(243, 240, 252);
     private final Color WHITE = Color.WHITE;
+
 
     public DashboardFrame() {
 
@@ -34,13 +35,38 @@ public class DashboardFrame extends JFrame {
         JPanel dashboard = new JPanel(new BorderLayout());
         dashboard.setBackground(BG);
 
-        dashboard.add(createTopNav(), BorderLayout.NORTH);
+        //CARD LAYOUT FOR SWITCHING SCREENS
+        CardLayout cardLayout = new CardLayout();
 
-        // Empty space for dashboard content
+        JPanel contentArea = new JPanel(cardLayout);
+
+        //DASHBOARD HOME
         JPanel content = new JPanel();
         content.setOpaque(false);
 
-        dashboard.add(content, BorderLayout.CENTER);
+        //ADD TASK PANEL
+        AddTaskPanel addTaskPanel = new AddTaskPanel(
+
+                // When task is added
+                () -> {
+                    cardLayout.show(contentArea, "dashboard");
+                },
+
+                // When cancel is clicked
+                () -> {
+                    cardLayout.show(contentArea, "dashboard");
+                }
+        );
+
+        //ADD BOTH SCREENS
+        contentArea.add(content, "dashboard");
+        contentArea.add(addTaskPanel, "addTask");
+
+        dashboard.add(createTopNav(
+                () -> cardLayout.show(contentArea, "addTask")
+        ), BorderLayout.NORTH);
+
+        dashboard.add(contentArea, BorderLayout.CENTER);
 
         main.add(dashboard, BorderLayout.CENTER);
 
@@ -48,7 +74,8 @@ public class DashboardFrame extends JFrame {
         setVisible(true);
     }
 
-    // SIDEBAR
+
+    //SIDEBAR
     private JPanel createSidebar() {
 
         JPanel sidebar = new JPanel();
@@ -83,7 +110,7 @@ public class DashboardFrame extends JFrame {
         return sidebar;
     }
 
-    // SIDEBAR NAVIGATION BUTTON
+    //SIDEBAR NAVIGATION BUTTON
     private JButton createSideButton(
             String icon, String tooltip, boolean selected) {
 
@@ -132,20 +159,20 @@ public class DashboardFrame extends JFrame {
         return button;
     }
 
-    // TOP NAVIGATION
-    private JPanel createTopNav() {
+    //TOP NAVIGATION
+    private JPanel createTopNav(Runnable onNewTask) {
 
         JPanel topNav = new JPanel(new BorderLayout());
 
         topNav.setOpaque(false);
         topNav.setBorder(new EmptyBorder(30, 40, 25, 40));
 
-        // DASHBOARD TITLE
+        //DASHBOARD TITLE
         JLabel heading = new JLabel("Dashboard");
         heading.setFont(new Font("SansSerif", Font.BOLD, 36));
         heading.setForeground(DARK);
 
-        // WELCOME MESSAGE
+        //WELCOME MESSAGE
         RoundedPanel welcomePanel = new RoundedPanel(WHITE);
 
         welcomePanel.setLayout(new BorderLayout());
@@ -157,19 +184,12 @@ public class DashboardFrame extends JFrame {
 
         welcomePanel.add(welcome, BorderLayout.CENTER);
 
-        // NEW TASK BUTTON
+        //NEW TASK BUTTON
         RoundedButton newTask = new RoundedButton("New Task");
 
-        newTask.addActionListener(e ->
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Task creation is coming next!",
-                        "TELOS",
-                        JOptionPane.INFORMATION_MESSAGE
-                )
-        );
+        newTask.addActionListener(e -> onNewTask.run());
 
-        // RIGHT SECTION
+        //RIGHT SECTION
         JPanel rightSection = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 18, 0)
         );
@@ -185,7 +205,7 @@ public class DashboardFrame extends JFrame {
         return topNav;
     }
 
-    // ROUNDED PANEL
+    //ROUNDED PANEL
     private class RoundedPanel extends JPanel {
 
         private final Color color;
@@ -217,7 +237,7 @@ public class DashboardFrame extends JFrame {
         }
     }
 
-    // ROUNDED BUTTON
+    //ROUNDED BUTTON
     private class RoundedButton extends JButton {
 
         RoundedButton(String text) {
