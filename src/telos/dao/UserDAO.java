@@ -47,13 +47,13 @@ public class UserDAO {
         }
     }
 
-    // Check login details
-    public boolean loginUser(String email, String password) {
+    // READ: Get the ID of the logged-in user
+    public int getUserId(String email, String password) {
 
         String sql = """
-        SELECT * FROM users
-        WHERE email = ? AND password_hash = ?
-        """;
+            SELECT user_id FROM users
+            WHERE email = ? AND password_hash = ?
+            """;
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -63,11 +63,14 @@ public class UserDAO {
 
             ResultSet rs = pstmt.executeQuery();
 
-            return rs.next();
+            if (rs.next()) {
+                return rs.getInt("user_id");
+            }
 
         } catch (SQLException e) {
             e.printStackTrace();
-            return false;
         }
+
+        return -1;
     }
 }

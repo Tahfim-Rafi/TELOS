@@ -1,11 +1,14 @@
 
 package telos.view;
 
+import telos.dao.TaskDAO;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.sql.SQLException;
 
-class AddTaskPanel extends JPanel {
+public class AddTaskPanel extends JPanel {
 
     private final Color PINK = new Color(241, 85, 122);
     private final Color DARK = new Color(30, 27, 55);
@@ -13,11 +16,17 @@ class AddTaskPanel extends JPanel {
     private final Color INPUT = new Color(243, 240, 252);
     private final Color BORDER = new Color(220, 215, 235);
 
+    private final TaskDAO taskDAO = new TaskDAO();
+    private final int userId;
+
     private JTextField titleField;
     private JTextArea descriptionArea;
+    private JSpinner durationSpinner;
     private JLabel message;
 
-    public AddTaskPanel(Runnable onTaskAdded, Runnable onCancel) {
+    public AddTaskPanel(int userId, Runnable onTaskAdded, Runnable onCancel) {
+
+        this.userId = userId;
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(Color.WHITE);
@@ -43,6 +52,14 @@ class AddTaskPanel extends JPanel {
         JScrollPane descriptionScroll = new JScrollPane(descriptionArea);
         descriptionScroll.setBorder(BorderFactory.createLineBorder(BORDER));
         descriptionScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+        descriptionScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
+
+        durationSpinner = new JSpinner(
+                new SpinnerNumberModel(1, 1, 365, 1)
+        );
+        durationSpinner.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        durationSpinner.setMaximumSize(new Dimension(150, 40));
+        durationSpinner.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         message = createLabel(" ", 12, false);
         message.setForeground(PINK);
@@ -59,14 +76,31 @@ class AddTaskPanel extends JPanel {
 
             String title = titleField.getText().trim();
             String description = descriptionArea.getText().trim();
+            int durationDays = (int) durationSpinner.getValue();
 
             if (title.isEmpty()) {
                 message.setText("Please enter a task title.");
                 return;
             }
 
-            // We will connect this to the database next.
-            onTaskAdded.run();
+            try {
+                taskDAO.insertTask(
+                        userId, title, description, durationDays
+                );
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Task added successfully!",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                onTaskAdded.run();
+
+            } catch (SQLException ex) {
+                message.setText("Could not save task. Please try again.");
+                ex.printStackTrace();
+            }
         });
 
         cancelButton.addActionListener(e -> onCancel.run());
@@ -74,68 +108,57 @@ class AddTaskPanel extends JPanel {
         add(heading);
         add(Box.createVerticalStrut(6));
         add(subtitle);
-
         add(Box.createVerticalStrut(25));
 
         add(createLabel("Task title", 13, true));
         add(Box.createVerticalStrut(7));
         add(titleField);
-
         add(Box.createVerticalStrut(18));
 
         add(createLabel("Description", 13, true));
         add(Box.createVerticalStrut(7));
         add(descriptionScroll);
+        add(Box.createVerticalStrut(18));
 
+        add(createLabel("Expected duration (days)", 13, true));
+        add(Box.createVerticalStrut(7));
+        add(durationSpinner);
         add(Box.createVerticalStrut(12));
-        add(message);
 
+        add(message);
         add(Box.createVerticalStrut(15));
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         buttons.setOpaque(false);
         buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
-
         buttons.add(addButton);
         buttons.add(cancelButton);
-
         add(buttons);
     }
 
     private JLabel createLabel(String text, int size, boolean bold) {
-
         JLabel label = new JLabel(text);
-
-        label.setFont(new Font(
-                "SansSerif",
-                bold ? Font.BOLD : Font.PLAIN,
-                size
-        ));
-
+        label.setFont(new Font("SansSerif",
+                bold ? Font.BOLD : Font.PLAIN, size));
         label.setForeground(DARK);
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
-
         return label;
     }
 
     private void styleInput(JTextField field) {
-
         field.setFont(new Font("SansSerif", Font.PLAIN, 13));
         field.setBackground(INPUT);
         field.setForeground(DARK);
-
         field.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER),
                 new EmptyBorder(10, 12, 10, 12)
         ));
-
         field.setPreferredSize(new Dimension(300, 42));
         field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
     }
 
     private void styleButton(JButton button) {
-
         button.setBackground(PINK);
         button.setForeground(Color.WHITE);
         button.setFont(new Font("SansSerif", Font.BOLD, 13));

@@ -360,6 +360,8 @@ public class LoginFrame extends JFrame {
     }
 
     // LOGIN VALIDATION
+
+    // LOGIN VALIDATION
     private void login() {
 
         String email = loginEmail.getText().trim();
@@ -380,10 +382,10 @@ public class LoginFrame extends JFrame {
             return;
         }
 
-        // Check database
-        boolean loginSuccessful = userDAO.loginUser(email, password);
+        // Get the logged-in user's ID
+        int userId = userDAO.getUserId(email, password);
 
-        if (loginSuccessful) {
+        if (userId != -1) {
 
             JOptionPane.showMessageDialog(
                     this,
@@ -392,7 +394,7 @@ public class LoginFrame extends JFrame {
                     JOptionPane.INFORMATION_MESSAGE
             );
 
-            new DashboardFrame();
+            new DashboardFrame(userId);
             dispose();
 
         } else {
@@ -400,6 +402,7 @@ public class LoginFrame extends JFrame {
             loginMessage.setText("Incorrect email or password.");
         }
     }
+
 
     // RIGHT SIDE IMAGE
     private JPanel createIllustration() {

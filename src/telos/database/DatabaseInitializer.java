@@ -1,3 +1,4 @@
+
 package telos.database;
 
 import java.sql.Connection;
@@ -24,13 +25,13 @@ public class DatabaseInitializer {
                 user_id INTEGER NOT NULL,
                 title TEXT NOT NULL,
                 description TEXT,
+                duration_days INTEGER NOT NULL DEFAULT 1,
                 status TEXT DEFAULT 'pending',
                 xp_reward INTEGER DEFAULT 0,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 completed_at TEXT,
                 xp_awarded INTEGER DEFAULT 0,
-                FOREIGN KEY (user_id)
-                    REFERENCES users(user_id)
+                FOREIGN KEY (user_id) REFERENCES users(user_id)
                     ON DELETE CASCADE
             )
             """;
@@ -70,6 +71,20 @@ public class DatabaseInitializer {
 
             stmt.execute(usersTable);
             stmt.execute(tasksTable);
+
+            // Add duration_days to an existing tasks table if missing
+            try {
+                stmt.executeUpdate("""
+                    ALTER TABLE tasks
+                    ADD COLUMN duration_days INTEGER NOT NULL DEFAULT 1
+                    """);
+            } catch (SQLException e) {
+                // Ignore only if the column already exists
+                if (!e.getMessage().contains("duplicate column name")) {
+                    throw e;
+                }
+            }
+
             stmt.execute(challengesTable);
             stmt.execute(userChallengesTable);
 
@@ -80,4 +95,3 @@ public class DatabaseInitializer {
         }
     }
 }
-

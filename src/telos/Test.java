@@ -2,9 +2,8 @@
 package telos;
 
 import telos.dao.UserDAO;
-import telos.view.DashboardFrame;
-import telos.view.LandingPage;
-import telos.view.LoginFrame;
+import telos.database.DatabaseInitializer;
+import telos.view.*;
 
 import javax.swing.SwingUtilities;
 import java.util.concurrent.atomic.AtomicReference;
@@ -12,7 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class Test {
 
     public static void main(String[] args) {
-
+        DatabaseInitializer.initialize();
         SwingUtilities.invokeLater(() -> {
 
             AtomicReference<LandingPage> landingRef =

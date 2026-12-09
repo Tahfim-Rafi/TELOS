@@ -4,11 +4,10 @@ package telos.view;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.geom.RoundRectangle2D;
 
 public class DashboardFrame extends JFrame {
 
-    //SAME COLOURS AS LANDING PAGE
+    // SAME COLOURS AS LANDING PAGE
     private final Color PINK = Color.decode("#F1557A");
     private final Color DARK = new Color(30, 27, 55);
     private final Color MUTED = new Color(112, 105, 145);
@@ -16,8 +15,11 @@ public class DashboardFrame extends JFrame {
     private final Color SOFT = new Color(243, 240, 252);
     private final Color WHITE = Color.WHITE;
 
+    private final int userId;
 
-    public DashboardFrame() {
+    public DashboardFrame(int userId) {
+
+        this.userId = userId;
 
         setTitle("TELOS | Dashboard");
         setSize(1200, 750);
@@ -28,45 +30,56 @@ public class DashboardFrame extends JFrame {
         JPanel main = new JPanel(new BorderLayout());
         main.setBackground(BG);
 
-        // SIDEBAR
-        main.add(createSidebar(), BorderLayout.WEST);
-
         // MAIN AREA
         JPanel dashboard = new JPanel(new BorderLayout());
         dashboard.setBackground(BG);
 
-        //CARD LAYOUT FOR SWITCHING SCREENS
+        // CARD LAYOUT FOR SWITCHING SCREENS
         CardLayout cardLayout = new CardLayout();
 
         JPanel contentArea = new JPanel(cardLayout);
+        contentArea.setBackground(BG);
 
-        //DASHBOARD HOME
+        // DASHBOARD HOME
         JPanel content = new JPanel();
         content.setOpaque(false);
 
-        //ADD TASK PANEL
+        // MY TASKS PANEL
+        MyTasksPanel myTasksPanel = new MyTasksPanel(userId);
+
+        // ADD TASK PANEL
         AddTaskPanel addTaskPanel = new AddTaskPanel(
+                userId,
 
                 // When task is added
                 () -> {
-                    cardLayout.show(contentArea, "dashboard");
+                    myTasksPanel.loadTasks();
+                    cardLayout.show(contentArea, "myTasks");
                 },
 
                 // When cancel is clicked
-                () -> {
-                    cardLayout.show(contentArea, "dashboard");
-                }
+                () -> cardLayout.show(contentArea, "dashboard")
         );
 
-        //ADD BOTH SCREENS
+        // ADD ALL SCREENS
         contentArea.add(content, "dashboard");
         contentArea.add(addTaskPanel, "addTask");
+        contentArea.add(myTasksPanel, "myTasks");
 
+        // TOP NAVIGATION
         dashboard.add(createTopNav(
                 () -> cardLayout.show(contentArea, "addTask")
         ), BorderLayout.NORTH);
 
         dashboard.add(contentArea, BorderLayout.CENTER);
+
+        // SIDEBAR
+        main.add(createSidebar(
+                () -> {
+                    myTasksPanel.loadTasks();
+                    cardLayout.show(contentArea, "myTasks");
+                }
+        ), BorderLayout.WEST);
 
         main.add(dashboard, BorderLayout.CENTER);
 
@@ -75,17 +88,18 @@ public class DashboardFrame extends JFrame {
     }
 
 
-    //SIDEBAR
-    private JPanel createSidebar() {
+    // SIDEBAR
+    private JPanel createSidebar(Runnable onMyTasks) {
 
         JPanel sidebar = new JPanel();
+
         sidebar.setBackground(DARK);
         sidebar.setPreferredSize(new Dimension(120, 0));
-
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
 
-        // SAME TELOS LOGO
+        // TELOS LOGO
         JLabel logo = new JLabel("✦ TELOS");
+
         logo.setFont(new Font("SansSerif", Font.BOLD, 20));
         logo.setForeground(WHITE);
         logo.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -94,23 +108,30 @@ public class DashboardFrame extends JFrame {
         sidebar.add(logo);
         sidebar.add(Box.createVerticalStrut(45));
 
-        // NAVIGATION
+        // DASHBOARD
         sidebar.add(createSideButton("◷", "Dashboard", true));
-        sidebar.add(createSideButton("✓", "My Tasks", false));
+
+        // MY TASKS
+        JButton myTasksButton = createSideButton(
+                "✓", "My Tasks", false
+        );
+
+        myTasksButton.addActionListener(e -> onMyTasks.run());
+
+        sidebar.add(myTasksButton);
+
+        // OTHER NAVIGATION
         sidebar.add(createSideButton("⚑", "Challenges", false));
         sidebar.add(createSideButton("♛", "Leaderboard", false));
         sidebar.add(createSideButton("▦", "Overview", false));
 
         sidebar.add(Box.createVerticalGlue());
 
-
-
-
-
         return sidebar;
     }
 
-    //SIDEBAR NAVIGATION BUTTON
+
+    // SIDEBAR NAVIGATION BUTTON
     private JButton createSideButton(
             String icon, String tooltip, boolean selected) {
 
@@ -127,7 +148,10 @@ public class DashboardFrame extends JFrame {
                 );
 
                 if (selected || getModel().isRollover()) {
-                    g2.setColor(selected ? SOFT : new Color(65, 60, 91));
+
+                    g2.setColor(
+                            selected ? SOFT : new Color(65, 60, 91)
+                    );
 
                     g2.fillRoundRect(
                             5, 2, getWidth() - 10,
@@ -159,7 +183,8 @@ public class DashboardFrame extends JFrame {
         return button;
     }
 
-    //TOP NAVIGATION
+
+    // TOP NAVIGATION
     private JPanel createTopNav(Runnable onNewTask) {
 
         JPanel topNav = new JPanel(new BorderLayout());
@@ -167,29 +192,31 @@ public class DashboardFrame extends JFrame {
         topNav.setOpaque(false);
         topNav.setBorder(new EmptyBorder(30, 40, 25, 40));
 
-        //DASHBOARD TITLE
+        // DASHBOARD TITLE
         JLabel heading = new JLabel("Dashboard");
+
         heading.setFont(new Font("SansSerif", Font.BOLD, 36));
         heading.setForeground(DARK);
 
-        //WELCOME MESSAGE
+        // WELCOME MESSAGE
         RoundedPanel welcomePanel = new RoundedPanel(WHITE);
 
         welcomePanel.setLayout(new BorderLayout());
         welcomePanel.setBorder(new EmptyBorder(13, 25, 13, 25));
 
         JLabel welcome = new JLabel("Welcome back, Explorer");
+
         welcome.setFont(new Font("SansSerif", Font.BOLD, 15));
-//        welcome.setForeground(DARK);
+        welcome.setForeground(DARK);
 
         welcomePanel.add(welcome, BorderLayout.CENTER);
 
-        //NEW TASK BUTTON
+        // NEW TASK BUTTON
         RoundedButton newTask = new RoundedButton("New Task");
 
         newTask.addActionListener(e -> onNewTask.run());
 
-        //RIGHT SECTION
+        // RIGHT SECTION
         JPanel rightSection = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 18, 0)
         );
@@ -205,7 +232,8 @@ public class DashboardFrame extends JFrame {
         return topNav;
     }
 
-    //ROUNDED PANEL
+
+    // ROUNDED PANEL
     private class RoundedPanel extends JPanel {
 
         private final Color color;
@@ -237,7 +265,8 @@ public class DashboardFrame extends JFrame {
         }
     }
 
-    //ROUNDED BUTTON
+
+    // ROUNDED BUTTON
     private class RoundedButton extends JButton {
 
         RoundedButton(String text) {
