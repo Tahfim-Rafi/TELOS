@@ -1,3 +1,4 @@
+
 package telos.view;
 
 import telos.dao.TaskDAO;
@@ -19,7 +20,6 @@ class MyTasksPanel extends JPanel {
     private final Color ROW = new Color(240, 238, 235);
     private final Color GREEN_BG = new Color(221, 243, 229);
     private final Color GREEN = new Color(32, 159, 89);
-    private final Color BORDER = new Color(215, 212, 207);
 
     private final int userId;
     private final TaskDAO taskDAO = new TaskDAO();
@@ -96,6 +96,7 @@ class MyTasksPanel extends JPanel {
         );
 
         if (tasks.isEmpty()) {
+
             JLabel empty = new JLabel(
                     "<html><center>No tasks yet.<br>"
                             + "Click New Task to get started!</center></html>"
@@ -118,7 +119,6 @@ class MyTasksPanel extends JPanel {
 
         int taskId = Integer.parseInt(task[0]);
         String title = task[1];
-        String description = task[2];
         int durationDays = Integer.parseInt(task[3]);
         String createdAt = task[4];
         String status = task[5];
@@ -134,21 +134,72 @@ class MyTasksPanel extends JPanel {
         card.setPreferredSize(new Dimension(700, 94));
 
         // COMPLETION BUTTON
-        JButton checkButton = new JButton(isCompleted ? "✓" : "");
+        JButton checkButton = new JButton() {
 
-        checkButton.setFont(new Font("SansSerif", Font.BOLD, 24));
-        checkButton.setForeground(Color.WHITE);
-        checkButton.setBackground(isCompleted ? PINK : ROW);
-        checkButton.setFocusPainted(false);
+            @Override
+            protected void paintComponent(Graphics g) {
+
+                Graphics2D g2 = (Graphics2D) g.create();
+
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+
+                int size = Math.min(getWidth(), getHeight()) - 6;
+                int x = (getWidth() - size) / 2;
+                int y = (getHeight() - size) / 2;
+
+                if (isCompleted) {
+
+                    // Completed: solid pink button
+                    g2.setColor(PINK);
+                    g2.fillRoundRect(x, y, size, size, 14, 14);
+
+                    // White checkmark
+                    g2.setColor(Color.WHITE);
+                    g2.setStroke(new BasicStroke(
+                            3.5f,
+                            BasicStroke.CAP_ROUND,
+                            BasicStroke.JOIN_ROUND
+                    ));
+
+                    g2.drawLine(
+                            x + 11, y + size / 2,
+                            x + size / 2 - 2, y + size - 13
+                    );
+
+                    g2.drawLine(
+                            x + size / 2 - 2, y + size - 13,
+                            x + size - 10, y + 12
+                    );
+
+                } else {
+
+                    // Pending: white button with thick pink outline
+                    g2.setColor(Color.WHITE);
+                    g2.fillRoundRect(x, y, size, size, 14, 14);
+
+                    g2.setColor(PINK);
+                    g2.setStroke(new BasicStroke(3f));
+                    g2.drawRoundRect(x, y, size, size, 14, 14);
+                }
+
+                g2.dispose();
+            }
+        };
+
+        checkButton.setPreferredSize(new Dimension(48, 48));
+        checkButton.setMinimumSize(new Dimension(48, 48));
+        checkButton.setMaximumSize(new Dimension(48, 48));
+        checkButton.setOpaque(false);
+        checkButton.setContentAreaFilled(false);
         checkButton.setBorderPainted(false);
-        checkButton.setContentAreaFilled(true);
-        checkButton.setPreferredSize(new Dimension(52, 52));
+        checkButton.setFocusPainted(false);
         checkButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        checkButton.setBorder(BorderFactory.createLineBorder(
-                isCompleted ? PINK : BORDER, 2, true
-        ));
-
+        checkButton.setToolTipText(
+                isCompleted ? "Task completed" : "Mark task as completed"
+        );
         checkButton.setEnabled(!isCompleted);
 
         checkButton.addActionListener(e -> {
@@ -192,11 +243,7 @@ class MyTasksPanel extends JPanel {
 
         JLabel taskTitle = new JLabel(title);
         taskTitle.setFont(new Font("SansSerif", Font.BOLD, 17));
-        taskTitle.setForeground(DARK);
-
-        if (isCompleted) {
-            taskTitle.setForeground(MUTED);
-        }
+        taskTitle.setForeground(isCompleted ? MUTED : DARK);
 
         String dateInfo = getCreatedAgo(createdAt)
                 + "  ·  " + getDueText(createdAt, durationDays);
@@ -299,6 +346,8 @@ class MyTasksPanel extends JPanel {
         @Override
         protected void paintComponent(Graphics g) {
 
+            super.paintComponent(g);
+
             Graphics2D g2 = (Graphics2D) g.create();
 
             g2.setRenderingHint(
@@ -312,7 +361,6 @@ class MyTasksPanel extends JPanel {
             );
 
             g2.dispose();
-            super.paintComponent(g);
         }
     }
 }

@@ -3,10 +3,7 @@ package telos.dao;
 
 import telos.database.DatabaseConnection;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +26,6 @@ public class TaskDAO {
             return 100;
         }
     }
-
 
     // CREATE: INSERT A NEW TASK
     public void insertTask(int userId, String title,
@@ -56,7 +52,6 @@ public class TaskDAO {
             pstmt.executeUpdate();
         }
     }
-
 
     // READ: GET ALL TASKS BELONGING TO A USER
     public List<String[]> getUserTasks(int userId) {
@@ -101,6 +96,42 @@ public class TaskDAO {
         return tasks;
     }
 
+    // READ: GET TOTAL AND COMPLETED TASK COUNTS
+    // Returns: [totalTasks, completedTasks]
+    public int[] getTaskCounts(int userId) throws SQLException {
+
+        String sql = """
+            SELECT
+                COUNT(*) AS total_tasks,
+                SUM(
+                    CASE
+                        WHEN status = 'completed' THEN 1
+                        ELSE 0
+                    END
+                ) AS completed_tasks
+            FROM tasks
+            WHERE user_id = ?
+            """;
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+
+                if (rs.next()) {
+
+                    int total = rs.getInt("total_tasks");
+                    int completed = rs.getInt("completed_tasks");
+
+                    return new int[]{total, completed};
+                }
+            }
+        }
+
+        return new int[]{0, 0};
+    }
 
     // UPDATE: COMPLETE TASK AND AWARD XP
     public void completeTask(int taskId, int userId)
@@ -113,8 +144,8 @@ public class TaskDAO {
                 xp_awarded = 1
             WHERE task_id = ?
               AND user_id = ?
-              AND status != 'completed'
-              AND xp_awarded = 0
+              AND COALESCE(status, 'pending') != 'completed'
+              AND COALESCE(xp_awarded, 0) = 0
             """;
 
         String getXP = """
@@ -135,9 +166,9 @@ public class TaskDAO {
 
             try {
 
-                int xpReward = 0;
+                int xpReward;
 
-                // First, update the task
+                // Update task only if it has not already been completed
                 try (PreparedStatement pstmt =
                              conn.prepareStatement(updateTask)) {
 
@@ -146,14 +177,13 @@ public class TaskDAO {
 
                     int rowsUpdated = pstmt.executeUpdate();
 
-                    // Task was already completed or not found
                     if (rowsUpdated == 0) {
                         conn.commit();
                         return;
                     }
                 }
 
-                // Get the task's XP reward
+                // Get XP reward
                 try (PreparedStatement pstmt =
                              conn.prepareStatement(getXP)) {
 
@@ -170,7 +200,7 @@ public class TaskDAO {
                     }
                 }
 
-                // Add XP to the user's total
+                // Award XP to user
                 try (PreparedStatement pstmt =
                              conn.prepareStatement(updateUser)) {
 
@@ -184,7 +214,7 @@ public class TaskDAO {
                     }
                 }
 
-                // Save both changes
+                // Save both changes together
                 conn.commit();
 
             } catch (SQLException e) {

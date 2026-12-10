@@ -61,10 +61,10 @@ public class UserDAO {
             pstmt.setString(1, email);
             pstmt.setString(2, password);
 
-            ResultSet rs = pstmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getInt("user_id");
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("user_id");
+                }
             }
 
         } catch (SQLException e) {
@@ -72,5 +72,53 @@ public class UserDAO {
         }
 
         return -1;
+    }
+
+    // READ: Get username using user ID
+    public String getUsername(int userId) throws SQLException {
+
+        String sql = """
+            SELECT username
+            FROM users
+            WHERE user_id = ?
+            """;
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("username");
+                }
+            }
+        }
+
+        return "Explorer";
+    }
+
+    // READ: Get total XP using user ID
+    public int getTotalXP(int userId) throws SQLException {
+
+        String sql = """
+            SELECT total_xp
+            FROM users
+            WHERE user_id = ?
+            """;
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("total_xp");
+                }
+            }
+        }
+
+        return 0;
     }
 }
