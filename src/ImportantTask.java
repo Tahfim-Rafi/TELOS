@@ -1,6 +1,4 @@
-// ImportantTask.java
-// An ImportantTask IS A Task, but it gives double XP.
-// "extends Task" = inheritance: it gets title, days, done and all Task methods.
+
 public class ImportantTask extends Task {
 
     public ImportantTask(String title, int days) {
