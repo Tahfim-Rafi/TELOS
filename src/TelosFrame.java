@@ -1,6 +1,4 @@
-// TelosFrame.java
-// The only window of the app. It extends JFrame (inheritance).
-// New look: soft grey background, white rounded cards, pastel stat cards, pill buttons.
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
